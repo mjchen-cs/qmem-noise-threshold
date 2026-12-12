@@ -1,4 +1,5 @@
-# Noise threshold for learning with quantum memory
+# Noise threshold of quantum-memory advantage in learning
+
 
 Code for the paper *Sharp noise threshold for learning with quantum memory*:
 theory and numerics for the threshold $\lambda_X^2+\lambda_Y^2+\lambda_Z^2=1$, the experiments on the
