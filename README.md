@@ -6,7 +6,7 @@ common measurements on coherent code memories, the experiments on the Wukong 180
 superconducting processors, their analysis, and the figures. Raw data: https://figshare.com/s/113a67455bf9eacda354 (see [`data/README.md`](data/README.md)).
 
 ```
-git clone https://github.com/mjchen-cs/qmem-noise-threshold.git
+
 ```
 
 ```
