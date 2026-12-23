@@ -1,0 +1,24 @@
+{
+ "module": "ineq1_main_axis_y",
+ "claim": "Inequality 1: Petz_code <= 1, i.e. F(r) >= 0 for r in [0,0.8], axis y, outside the corner regions",
+ "domain": "(alpha,beta,s,r) in [0,1] x [0,1/2] x [1/2,1] x [0,0.8] (symmetry-reduced); outside the threshold ball discarded; corner regions (s <= 0.6 and alpha+beta >= 0.8; s >= 0.75) closed by ineq1_corner_lemmas",
+ "precision": "Arb ball arithmetic, 53-bit midpoints, outward rounding",
+ "boxes_visited": 7184646,
+ "leaves_certified": {
+  "class0_in_ball": 8538,
+  "F_lower>=0": 1862409,
+  "corner_lemma": 19474
+ },
+ "leaves_discarded": {
+  "discard_outside_domain": 1697547
+ },
+ "leaves_uncertified": 0,
+ "max_depth": 43,
+ "coverage_exact": true,
+ "min_margin": {
+  "class0_in_ball": 9.098967481691034e-07,
+  "F_lower>=0": 4.760538296899597e-09
+ },
+ "runtime_s": 97.4,
+ "status": "PASSED"
+}

@@ -1,0 +1,23 @@
+{
+ "module": "ineq2_zcorner_lemma",
+ "claim": "Inequality 2, z corner, axis z: relaxed bound <= 1 for s >= 0.75, r in [0.8,1]",
+ "domain": "(phi,rho,kap,r) in [0,sqrt(0.25)] x [0,sqrt 2] x [0,1] x [0.8,1]; boxes outside the ball discarded",
+ "precision": "Arb ball arithmetic, 53-bit midpoints, outward rounding",
+ "boxes_visited": 40447,
+ "leaves_certified": {
+  "th0<=1 and th1<1": 578,
+  "compensation": 14975
+ },
+ "leaves_discarded": {
+  "discard_outside_ball": 4671
+ },
+ "leaves_uncertified": 0,
+ "max_depth": 30,
+ "coverage_exact": true,
+ "min_margin": {
+  "th0<=1 and th1<1": 0.0004850789995979321,
+  "compensation": 0.00016333907842636108
+ },
+ "runtime_s": 0.9,
+ "status": "PASSED"
+}

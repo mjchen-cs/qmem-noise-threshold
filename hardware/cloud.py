@@ -5,7 +5,7 @@ import os, json, time
 import numpy as np
 from circuits import outcome_probs, to_qprog, native_1q
 
-BACKEND = "WK_C180"
+BACKEND = os.environ.get("ORIGIN_BACKEND", "WK_C180")  # e.g. set ORIGIN_BACKEND=WK_C180_3
 
 
 class JobFailed(RuntimeError):

@@ -1,0 +1,23 @@
+{
+ "module": "q513_kcode_corner_P2",
+ "claim": "[[5,1,3]] K_code <= 1 near the z corner (sigma^2 <= 0.02), piece P2",
+ "domain": "[(0.0, 0.3), (0.0, 1.0), (0.0, 1.0)]",
+ "precision": "Arb ball arithmetic, 53-bit midpoints, outward rounding",
+ "boxes_visited": 265,
+ "leaves_certified": {
+  "b0 + u R2 > 0": 87,
+  "A2 > 0": 13
+ },
+ "leaves_discarded": {
+  "discard_outside_corner": 33
+ },
+ "leaves_uncertified": 0,
+ "max_depth": 11,
+ "coverage_exact": true,
+ "min_margin": {
+  "b0 + u R2 > 0": 2.693211448885754e-06,
+  "A2 > 0": 9.711836017095316e-06
+ },
+ "runtime_s": 2.3,
+ "status": "PASSED"
+}

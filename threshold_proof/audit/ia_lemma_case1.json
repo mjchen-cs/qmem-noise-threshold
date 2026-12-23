@@ -1,0 +1,21 @@
+{
+ "module": "ia_lemma_case1",
+ "claim": "Lemma A case 1: u <= 2 for r in [0.8,1], l in [0.6417,1], lperp^2 = 2.4(1-l^2)",
+ "domain": "(r,l) in [0.8,1] x [0.6417,1]",
+ "precision": "mpmath interval arithmetic, 80-bit, outward rounding",
+ "boxes_visited": 24505,
+ "leaves_certified": {
+  "case1:corner_monotone": 1,
+  "case1:P>=0": 18378
+ },
+ "leaves_discarded": {},
+ "leaves_uncertified": 0,
+ "max_depth": 20,
+ "coverage_exact": true,
+ "min_margin": {
+  "case1:corner_monotone": 39.05879303273206,
+  "case1:P>=0": 0.0001553319103442899
+ },
+ "runtime_s": 18.0,
+ "status": "PASSED"
+}

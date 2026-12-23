@@ -1,0 +1,23 @@
+{
+ "module": "ineq2_main_axis_y_negative_control",
+ "claim": "NEGATIVE CONTROL (false target: relaxed sum <= 1.9, shortcuts off): Inequality 2: relaxed_code <= 1 for r in [0.8,1], axis y, outside the corner regions",
+ "domain": "(alpha,beta,s,r) in [0,1] x [0,1/2] x [1/2,1] x [0.8,1] (symmetry-reduced); outside the threshold ball discarded; corner regions closed by ineq2_xcorner_lemma (axis x) and ineq2_zcorner_lemma (axis z)",
+ "precision": "Arb ball arithmetic, 53-bit midpoints, outward rounding",
+ "boxes_visited": 8594418,
+ "leaves_certified": {
+  "class0_in_Omega": 1748,
+  "relaxed_sum<=2": 696154
+ },
+ "leaves_discarded": {
+  "discard_outside_domain": 424849
+ },
+ "leaves_uncertified": 3173688,
+ "max_depth": 30,
+ "coverage_exact": true,
+ "min_margin": {
+  "class0_in_Omega": 1.8700441555101477e-05,
+  "relaxed_sum<=2": 6.039059918805378e-09
+ },
+ "runtime_s": 177.4,
+ "status": "CONTROL OK (uncertified leaves found, as expected)"
+}

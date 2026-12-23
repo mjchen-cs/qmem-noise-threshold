@@ -1,0 +1,186 @@
+>> xcorner_sym.py
+0 delta*w^2/sigma^2 at sigma=0: 3/8 | q*w^2/sigma^2 at sigma=0: 9*mu**2/2
+1 delta*w^2/sigma^2 at sigma=0: 3/8 | q*w^2/sigma^2 at sigma=0: mu**2/2
+ball/sigma^2 = -4*mu**2 + 4*mu*sigma*tau - 2*mu*sigma - 2*sigma**2*tau**2 + 2*sigma**2*tau - sigma**2 + 1
+>> sympy_crosscheck.py
+OK   class formulas (weight, |N| componentwise) for syndrome (0, 0)
+OK   class formulas (weight, |N| componentwise) for syndrome (0, 1)
+OK   class formulas (weight, |N| componentwise) for syndrome (1, 1)
+OK   class formulas (weight, |N| componentwise) for syndrome (1, 0)
+OK   omega even block = diag((1+rl)/4,(1-rl)/4)
+OK   diagonal letter u_{0,1} = (l +- r)/4
+OK   off-diagonal c'^2 = c^2/(q0 q1) = (1-r^2) q/(1-r^2 l^2)
+OK   odd block: omega eigenvalues equal those of the even block
+OK   t0 = u0/q0, t1 = u1/q1
+OK   h = eps(1+l^2)/D
+OK   t0 - t1 = 2 r delta/D
+OK   z0 z1 = h^2 + (t0-t1)^2
+OK   p0 z0 + p1 z1 = 2 - eps delta/D
+OK   sqrt(p0 p1) = sqrt(D)/2
+OK   K = h + 2c'^2 = eps(1+l^2+2q)/D
+OK   K^2 - z0 z1 = 4[eps^2 q (2-delta+q) - r^2 delta^2]/D^2
+OK   theta lemma: (1-rl)/2 - p1/z0 = (1-rl)(r+l)^2/(2[(1+rl)^2+(r+l)^2]) >= 0
+OK   theta d = D/(2(1+rl)) * 4 eps^2 q (2-delta+q)/D^2
+OK   Petz block value P = 2 - eps delta/D + eps q/sqrt(D)
+OK   Delta F / r^2 per class: delta/D - q/sqrt D - (delta - q) = r^2 l^2/(sqrt D (1+sqrt D)) (delta(1+1/sqrt D) - q)
+OK   G = (2 - p0 z0 - p1 K^2/z0)/(eps delta) equals the form used in ia_lemma
+OK   ia_lemma case 1: P polynomial = numerator of G up to a nonzero constant
+OK   ia_lemma case 1: denominator = product of factors of (r^2-1),(l^2-1),(r^2l^2-1),(lr-+1)^2+(l-+r)^2 (constant sign on [0,1)^2)
+OK   ia_lemma case 2: P polynomial = numerator of G up to a nonzero constant
+OK   ia_lemma case 2: denominator = product of factors of (r^2-1),(l^2-1),(r^2l^2-1),(lr-+1)^2+(l-+r)^2 (constant sign on [0,1)^2)
+OK   x corner: w^2 delta/sigma^2 -> 3/8 (both classes)
+OK   x corner: w0^2 q0/sigma^2 -> 9 mu^2/2, w1^2 q1/sigma^2 -> mu^2/2
+OK   x corner: ball/sigma^2 = 1 - 4 mu^2 + O(sigma)
+OK   x corner pickle matches the class formulas (w, N_x)
+OK   x corner pickle: delta w^2/sigma^2 and q w^2/sigma^2 (axis x)
+OK   z corner: (w0^2 - N0z^2)/phi^6 -> 4
+OK   z corner: (N0x^2 + N0y^2)/phi^6 -> 2 rho^6
+OK   z corner: delta_1 = 4 s phi^2 (axis z)
+OK   z corner: class-1 q1 = 2 phi^2 rho^2 kap^2 (rho^2+phi^2 kap^2) phi^2/s^2 as hard-coded
+OK   weights: w0 + 3 w1 = 1
+[sympy_crosscheck] PASSED (35/35)
+>> ia_lemma.py
+[ia_lemma_case1] PASSED: certified 18379, discarded 0, uncertified 0, coverage exact, min margins {'case1:corner_monotone': 39.05879303273206, 'case1:P>=0': 0.0001553319103442899} [18.0s]
+[ia_lemma_case2] PASSED: certified 913, discarded 0, uncertified 0, coverage exact, min margins {'case2:Q>=0': 0.0014655202309295492, 'case2:P>=0': 0.00033716585833979833} [1.2s]
+>> xcorner_lemma.py 0.05
+[ineq2_xcorner_lemma] PASSED: certified 4310, discarded 1917, uncertified 0, coverage exact, min margins {'M>0 and th1<1': 1.2906471254514607e-05} [2.4s]
+>> zcorner_lemma.py 0.25
+class0: (w0^2-N0z^2)/phi^6 at phi=0: 4 ; (N0x^2+N0y^2)/phi^6 at phi=0: 2*rho**6
+[ineq2_zcorner_lemma] PASSED: certified 15553, discarded 4671, uncertified 0, coverage exact, min margins {'th0<=1 and th1<1': 0.0004850789995979321, 'compensation': 0.00016333907842636108} [0.9s]
+>> verify_ineq2.py 0 2
+  32/256 top boxes, visited 214, uncertified 0 [0s]
+  64/256 top boxes, visited 254, uncertified 0 [0s]
+  96/256 top boxes, visited 750, uncertified 0 [0s]
+  128/256 top boxes, visited 800, uncertified 0 [0s]
+  160/256 top boxes, visited 1524346, uncertified 0 [68s]
+  192/256 top boxes, visited 1945102, uncertified 0 [75s]
+  224/256 top boxes, visited 3355622, uncertified 0 [139s]
+  256/256 top boxes, visited 4701627, uncertified 0 [176s]
+[ineq2_main_axis_x] PASSED: certified 1618010, discarded 731729, uncertified 0, coverage exact, min margins {'class0_in_Omega': 6.507804037811371e-07, 'theta_compensation_3D': 0.011917023407055471, 'theta_compensation': 1.3991389180567637e-07, 'relaxed_sum<=2': 4.4066581494917045e-09, 'condition_C_all_classes': 0.00018334916244633348} [176.3s]
+>> verify_ineq2.py 1 2
+  32/256 top boxes, visited 204, uncertified 0 [0s]
+  64/256 top boxes, visited 244, uncertified 0 [0s]
+  96/256 top boxes, visited 520, uncertified 0 [0s]
+  128/256 top boxes, visited 552, uncertified 0 [0s]
+  160/256 top boxes, visited 1037500, uncertified 0 [38s]
+  192/256 top boxes, visited 1045423, uncertified 0 [38s]
+  224/256 top boxes, visited 1071080, uncertified 0 [40s]
+  256/256 top boxes, visited 1281196, uncertified 0 [43s]
+[ineq2_main_axis_y] PASSED: certified 453475, discarded 186353, uncertified 0, coverage exact, min margins {'class0_in_Omega': 1.8700441555101477e-05, 'theta_compensation_3D': 0.12548690275554014, 'theta_compensation': 2.2468279107235034e-06, 'relaxed_sum<=2': 4.929828079092147e-08, 'condition_C_all_classes': 3.795056250144313e-05} [43.4s]
+>> verify_ineq2.py 2 2
+  32/256 top boxes, visited 12694, uncertified 0 [0s]
+  64/256 top boxes, visited 12742, uncertified 0 [0s]
+  96/256 top boxes, visited 21075, uncertified 0 [1s]
+  128/256 top boxes, visited 21135, uncertified 0 [1s]
+  160/256 top boxes, visited 2333726, uncertified 0 [96s]
+  192/256 top boxes, visited 2334378, uncertified 0 [96s]
+  224/256 top boxes, visited 2493561, uncertified 0 [100s]
+  256/256 top boxes, visited 2634877, uncertified 0 [105s]
+[ineq2_main_axis_z] PASSED: certified 1142512, discarded 173140, uncertified 0, coverage exact, min margins {'class0_in_Omega': 8.533977624819444e-06, 'theta_compensation_3D': 0.002783346738590431, 'theta_compensation': 7.334459417585037e-08, 'relaxed_sum<=2': 3.2016869155881977e-09, 'condition_C_all_classes': 2.5024982466259615e-06} [104.5s]
+>> ineq1_r0_proof.py
+OK   dS/dp = 6 rho2 (4 sigma - 1)/(sigma (3 sigma - 1))
+OK   dB/drho2 = 3 rho2^2 (8 sigma - 3)/(2 sigma (3 sigma - 1))
+OK   B(2 sigma, sigma) = 1
+OK   sign factors negative on (0,1/4)
+OK   sigma = 1/4: S = 8 rho2^3
+[ineq1_r0_proof] PASSED
+>> ineq1_corner_lemmas.py
+[ineq1_xcorner_axis_x] PASSED: certified 171043, discarded 12608, uncertified 0, coverage exact, min margins {'dF>0': 7.32976427775256e-07} [110.5s]
+[ineq1_xcorner_axis_y] PASSED: certified 24489, discarded 9180, uncertified 0, coverage exact, min margins {'classwise dF>=0': 4.383234449845119e-06, 'F>0': 1.0552313515599376e-05} [5.8s]
+[ineq1_xcorner_axis_z] PASSED: certified 23280, discarded 10237, uncertified 0, coverage exact, min margins {'classwise dF>=0': 2.9759959834230187e-06} [4.4s]
+[ineq1_zcorner_axis_x] PASSED: certified 12658, discarded 1951, uncertified 0, coverage exact, min margins {'classwise dF>=0': 7.447224536383246e-06} [0.8s]
+[ineq1_zcorner_axis_y] PASSED: certified 12093, discarded 1753, uncertified 0, coverage exact, min margins {'classwise dF>=0': 1.2696888316288124e-05} [0.7s]
+[ineq1_zcorner_axis_z] PASSED: certified 41145, discarded 4707, uncertified 0, coverage exact, min margins {'dF>0': 3.8734540992901856e-05} [2.4s]
+>> verify_ineq1.py 0 2
+  32/256 top boxes, visited 13599, uncertified 0 [0s]
+  64/256 top boxes, visited 15267, uncertified 0 [0s]
+  96/256 top boxes, visited 18568, uncertified 0 [0s]
+  128/256 top boxes, visited 19950, uncertified 0 [0s]
+  160/256 top boxes, visited 241986, uncertified 0 [2s]
+  192/256 top boxes, visited 353831, uncertified 0 [4s]
+  224/256 top boxes, visited 2965961, uncertified 0 [35s]
+  256/256 top boxes, visited 4376854, uncertified 0 [49s]
+[ineq1_main_axis_x] PASSED: certified 1157912, discarded 1026160, uncertified 0, coverage exact, min margins {'class0_in_ball': 9.098967481691034e-07, 'F_lower>=0': 7.135967372562391e-09} [49.5s]
+>> verify_ineq1.py 1 2
+  32/256 top boxes, visited 13599, uncertified 0 [0s]
+  64/256 top boxes, visited 13661, uncertified 0 [0s]
+  96/256 top boxes, visited 18568, uncertified 0 [0s]
+  128/256 top boxes, visited 19950, uncertified 0 [0s]
+  160/256 top boxes, visited 273744, uncertified 0 [5s]
+  192/256 top boxes, visited 424251, uncertified 0 [8s]
+  224/256 top boxes, visited 4678893, uncertified 0 [75s]
+  256/256 top boxes, visited 7184646, uncertified 0 [97s]
+[ineq1_main_axis_y] PASSED: certified 1890421, discarded 1697547, uncertified 0, coverage exact, min margins {'class0_in_ball': 9.098967481691034e-07, 'F_lower>=0': 4.760538296899597e-09} [97.4s]
+>> verify_ineq1.py 2 2
+  32/256 top boxes, visited 15235, uncertified 0 [0s]
+  64/256 top boxes, visited 15267, uncertified 0 [0s]
+  96/256 top boxes, visited 19788, uncertified 0 [0s]
+  128/256 top boxes, visited 19950, uncertified 0 [0s]
+  160/256 top boxes, visited 223290, uncertified 0 [2s]
+  192/256 top boxes, visited 329563, uncertified 0 [3s]
+  224/256 top boxes, visited 4458081, uncertified 0 [37s]
+  256/256 top boxes, visited 6680876, uncertified 0 [57s]
+[ineq1_main_axis_z] PASSED: certified 1762379, discarded 1573704, uncertified 0, coverage exact, min margins {'class0_in_ball': 9.098967481691034e-07, 'F_lower>=0': 7.838719895403301e-09} [57.5s]
+>> certify_povm.py
+Gershgorin bound on ||Sigma - I||: [2.16103631040491e-13 +/- 2.76e-28]
+single-block optimum V1 = [0.72215795971499 +/- 4.11e-15]
+certified collective value >= [0.271981370036199 +/- 1.17e-17]    product optimum V1^4 = [0.271974890034115 +/- 9.70e-16]
+CERTIFIED GAP > 0: True   ratio lower bound: [1.00002382573657 +/- 2.55e-15]
+>> q513_classes.py
+q513 classes: 16
+>> q513_sym513.py
+classes: [(1, 5), (5, 5), (5, 5), (5, 5)]
+corner x: class mult 1: w(0)=1/16, w^2-|N|^2 div sigma^2: True, N_z div sigma: True, w^2-N_z^2 div sigma^2: False, N_x^2+N_y^2 div sigma^2: False
+corner x: class mult 5: w(0)=1/16, w^2-|N|^2 div sigma^2: True, N_z div sigma: True, w^2-N_z^2 div sigma^2: False, N_x^2+N_y^2 div sigma^2: False
+corner x: class mult 5: w(0)=1/16, w^2-|N|^2 div sigma^2: True, N_z div sigma: True, w^2-N_z^2 div sigma^2: False, N_x^2+N_y^2 div sigma^2: False
+corner x: class mult 5: w(0)=1/16, w^2-|N|^2 div sigma^2: True, N_z div sigma: True, w^2-N_z^2 div sigma^2: False, N_x^2+N_y^2 div sigma^2: False
+   ball: (1-|lambda|^2)/sigma^2 = -2*(mu**2 + 4*sigma**2*tau**2 - 4*sigma**2*tau + 3*sigma**2 - 2)
+corner y: class mult 1: w(0)=1/16, w^2-|N|^2 div sigma^2: True, N_z div sigma: True, w^2-N_z^2 div sigma^2: False, N_x^2+N_y^2 div sigma^2: False
+corner y: class mult 5: w(0)=1/16, w^2-|N|^2 div sigma^2: True, N_z div sigma: True, w^2-N_z^2 div sigma^2: False, N_x^2+N_y^2 div sigma^2: False
+corner y: class mult 5: w(0)=1/16, w^2-|N|^2 div sigma^2: True, N_z div sigma: True, w^2-N_z^2 div sigma^2: False, N_x^2+N_y^2 div sigma^2: False
+corner y: class mult 5: w(0)=1/16, w^2-|N|^2 div sigma^2: True, N_z div sigma: True, w^2-N_z^2 div sigma^2: False, N_x^2+N_y^2 div sigma^2: False
+   ball: (1-|lambda|^2)/sigma^2 = -2*(mu**2 + 4*sigma**2*tau**2 - 4*sigma**2*tau + 3*sigma**2 - 2)
+corner z: class mult 1: w(0)=1/16, w^2-|N|^2 div sigma^2: True, N_z div sigma: False, w^2-N_z^2 div sigma^2: True, N_x^2+N_y^2 div sigma^2: True
+corner z: class mult 5: w(0)=1/16, w^2-|N|^2 div sigma^2: True, N_z div sigma: False, w^2-N_z^2 div sigma^2: True, N_x^2+N_y^2 div sigma^2: True
+corner z: class mult 5: w(0)=1/16, w^2-|N|^2 div sigma^2: True, N_z div sigma: False, w^2-N_z^2 div sigma^2: True, N_x^2+N_y^2 div sigma^2: True
+corner z: class mult 5: w(0)=1/16, w^2-|N|^2 div sigma^2: True, N_z div sigma: False, w^2-N_z^2 div sigma^2: True, N_x^2+N_y^2 div sigma^2: True
+   ball: (1-|lambda|^2)/sigma^2 = -2*(mu**2 + 4*sigma**2*tau**2 - 4*sigma**2*tau + 3*sigma**2 - 2)
+>> q513_blowup513.py
+P terms 1151 [19s]
+min weighted degree: A 2  B 0 [26s]
+leading part of A: 5*(16*sigma**2 + zeta)/32768    Q at sigma=0: 1/65536
+>> q513_sym_check513.py
+cyclic exact invariance on 25 random rational channels: True
+klein_X exact invariance on 25 random rational channels: True
+klein_Y exact invariance on 25 random rational channels: True
+klein_Z exact invariance on 25 random rational channels: True
+cyclic maps the multiset of (w_c, |N_c|^2) onto itself (polynomial identity): True
+klein_X maps the multiset of (w_c, |N_c|^2) onto itself (polynomial identity): True
+klein_Y maps the multiset of (w_c, |N_c|^2) onto itself (polynomial identity): True
+klein_Z maps the multiset of (w_c, |N_c|^2) onto itself (polynomial identity): True
+>> q513_kcode_corner.py 0.02 0.3
+[q513_kcode_corner_P1] PASSED: certified 1, discarded 0, uncertified 0, coverage exact, min margins {'a0 + sigma R1 > 0': 0.0008592076989925902} [0.0s]
+[q513_kcode_corner_P2] PASSED: certified 100, discarded 33, uncertified 0, coverage exact, min margins {'b0 + u R2 > 0': 2.693211448885754e-06, 'A2 > 0': 9.711836017095316e-06} [2.3s]
+[q513_kcode_corner_P3] PASSED: certified 28, discarded 0, uncertified 0, coverage exact, min margins {'A > 0': 4.580128166089409e-07} [0.6s]
+>> q513_kcode513.py 0.02 main
+[q513_kcode_main] PASSED: certified 5663, discarded 3845, uncertified 0, coverage exact, min margins {'F(0)>0': 1.3670010957866907e-05} [4.2s]
+>> verify_ineq2.py 1 2 --control
+  32/256 top boxes, visited 260, uncertified 0 [0s]
+  64/256 top boxes, visited 294, uncertified 0 [0s]
+  96/256 top boxes, visited 602, uncertified 0 [0s]
+  128/256 top boxes, visited 634, uncertified 0 [0s]
+  160/256 top boxes, visited 6906602, uncertified 2586826 [156s]
+  192/256 top boxes, visited 7170679, uncertified 2673745 [164s]
+  224/256 top boxes, visited 8323093, uncertified 3078364 [173s]
+  256/256 top boxes, visited 8594418, uncertified 3173688 [177s]
+[ineq2_main_axis_y_negative_control] CONTROL OK (uncertified leaves found, as expected): certified 697902, discarded 424849, uncertified 3173688, coverage exact, min margins {'class0_in_Omega': 1.8700441555101477e-05, 'relaxed_sum<=2': 6.039059918805378e-09} [177.4s]
+>> verify_ineq1.py 1 2 --control
+  32/256 top boxes, visited 95202, uncertified 0 [1s]
+  64/256 top boxes, visited 98304, uncertified 0 [1s]
+  96/256 top boxes, visited 150913, uncertified 0 [1s]
+  128/256 top boxes, visited 150945, uncertified 0 [1s]
+  160/256 top boxes, visited 981506, uncertified 25562 [6s]
+  192/256 top boxes, visited 1214203, uncertified 78644 [9s]
+  224/256 top boxes, visited 5912909, uncertified 1185397 [44s]
+  256/256 top boxes, visited 6269203, uncertified 1287688 [47s]
+[ineq1_main_axis_y_negative_control] CONTROL OK (uncertified leaves found, as expected): certified 1156276, discarded 661464, uncertified 1287688, coverage exact, min margins {'F_lower>=0': 5.823112922409557e-09} [47.0s]

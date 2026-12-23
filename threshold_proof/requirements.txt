@@ -1,0 +1,6 @@
+# Exact versions used for the reference run (Python 3.13.18, Linux x86_64).
+python-flint==0.9.0
+mpmath==1.3.0
+sympy==1.14.0
+numpy==2.5.3
+scipy>=1.11   # certify_povm.py only (matrix square root of the instance; the certificate itself is in Arb)

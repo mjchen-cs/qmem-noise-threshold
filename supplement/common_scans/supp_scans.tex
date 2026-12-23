@@ -1,0 +1,22 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.5cm]{geometry}\usepackage{amsmath,amssymb,graphicx,booktabs}
+\title{Supplementary numerical scans beyond the proved case}\date{}
+\begin{document}\maketitle
+The theorem covers the three-qubit bit-flip code with an aligned Schmidt axis. This note collects numerical evidence for the cases that remain conjectural. None of it is part of the proof.
+
+\paragraph{Repetition codes $m=3,5,7,9$.} For the $m$-qubit bit-flip code the syndrome classes have a closed form: a class with $k<m/2$ flips has multiplicity $\binom mk$, weight $w=s^{m-k}f^k+s^kf^{m-k}$ and
+\[N=\bigl(\alpha^{m-k}\beta^k+\alpha^k\beta^{m-k},\ \alpha^{m-k}\beta^k-\alpha^k\beta^{m-k},\ s^{m-k}f^k-s^kf^{m-k}\bigr),\]
+which reduces to the formulas of the proof for $m=3$ and agrees with brute-force enumeration for $m=5$ (deviation $0$). For each class the per-site bound $B=\min(U,K)$ (relaxed code bound and Petz value, both multiplicative) is evaluated in closed form. Sample: $1500$ channels ($900$ uniform on the threshold sphere $|\boldsymbol\lambda|=1$, $300$ inside the ball near the three saturating corners, $300$ on the sphere near relabelings of the Newton channel), $3$ aligned axes, $480$ values of $r\in[0,1-10^{-6}]$. Result: $\max(B-1)=-4.8\times10^{-11},\,-3.2\times10^{-15},\,4.4\times10^{-16},\,1.1\times10^{-15}$ for $m=3,5,7,9$; the positive values are double-precision rounding at the saturating corners where $B=1$ exactly. Panel (a) of Fig.~\ref{fig} shows the normalized margin $g=\min_r(1-B)/(1-r^2)$: the distribution moves towards $0$ as $m$ grows but stays nonnegative.
+
+\paragraph{Other stabilizer codes.} The same per-site bound for the $[[5,1,3]]$ and $[[7,1,3]]$ (Steane) codes, with syndrome classes obtained by enumerating all $4^5$ and $4^7$ Pauli errors: $100$ channels, $3$ axes, $240$ values of $r$. Maximum of $B$: $0.999999001$ and $0.999999999$, both at a saturating corner with $r\to1$.
+
+\paragraph{Non-aligned Schmidt axis.} Memory: $m=3$ bit-flip code. Probe on each site: $(I\otimes V_\theta)\ket{\psi_r}$ with $V_\theta=e^{-i\theta\,\mathbf n\cdot\boldsymbol\sigma/2}$ and a random unit axis $\mathbf n$ per channel; $\theta=0$ is the aligned case. Without alignment the parity reduction is unavailable, so $K_c$ is computed directly on each syndrome sector by Riemannian ascent over rank-one projective measurements with multiple starts (dimension $4$ for $n=1$, $16$ for $n=2$, warm start from the product of the one-site optima). These values are lower bounds on $K_c$ with numerical accuracy of about $5\times10^{-6}$ (estimated from the spread of repeated optimizations). Since $K_c\to1$ as $r\to1$, the informative quantity is the normalized deficit $\min_r(1-K_c^{1/n})/(1-r^2)$.
+\begin{itemize}
+\item $n=1$: Newton channel and $40$ random channels in the ball, $\theta\in\{0,\pi/12,\dots,\pi/2\}$, $r\in\{0.3,0.6,0.85,0.95,0.99,0.999\}$. All values $K_c<1$; minimum normalized deficit $0.062$ (attained at $\theta=0$); rotating the axis changes the deficit of a channel by at most a factor $0.80$ (panel b).
+\item $n=2$: Newton channel and $10$ random channels, $\theta\in\{0,\pi/6,\pi/3,\pi/2\}$, $r\in\{0.6,0.9,0.99\}$. Per-site values $K_c(2)^{1/2}\le0.99023$, minimum normalized deficit $0.155$ (panel c). The ratio $K_c(2)/K_c(1)^2$ exceeds $1$ by up to $2.2\times10^{-5}$ (panel d), a two-site collective gain of the same size as the certified counterexample to multiplicativity; it is far smaller than the per-site deficit.
+\end{itemize}
+\begin{figure}[h]\centering\includegraphics[width=\textwidth]{fig_supp_scans.pdf}
+\caption{\label{fig}(a) Normalized margin of the per-site bound for repetition codes. (b), (c) Normalized deficit versus rotation angle of the Schmidt axis for $n=1,2$; grey: individual channels, orange: Newton channel, blue: minimum over channels. (d) Two-site collective gain; values below $0$ show the optimization accuracy.}
+\end{figure}
+\paragraph{Scripts.} repcode\_classes.py, scan\_repcodes.py, scan\_repcodes2.py, scan\_repcodes3.py (repetition codes), stab\_classes.py, scan\_stab.py (stabilizer codes), scan\_nonaligned.py (non-aligned axis; results in scan\_nonaligned\_n1.jsonl, scan\_nonaligned\_n2.jsonl), make\_figs.py.
+\end{document}

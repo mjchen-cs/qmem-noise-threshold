@@ -21,6 +21,7 @@ Examples
   python run.py --step MS --paths 94-104,92-102 --kinds bare --ch dz100,dz20,dp55,dp82 --circ 4000 --tag _phase --batch 200
   python run.py --step MS --paths 111-120-129-138 --kinds bare,rep3 --ch dz100,zh50,zh58,zm58 --ro 150 --tag _bias --batch 200
   python run.py --step MS --paths 111-120-129-138 --kinds bare,bareF,rep3 --ch dz100,dz50,dz56,dz62,dz68,dz74 --ro 150 --tag _frame --batch 200
+  python run.py --step MS --paths 13-3,107-98,93-102,11-2,60-70,73-64,96-106,94-104,129-138 --kinds bare --idle 0,32,64,96,128,192,256 --circ 2000 --shots 40 --tag _life --batch 200
   (add --mode dryrun to rehearse offline)"""
 import os, sys, json, time, argparse
 import numpy as np
@@ -41,7 +42,10 @@ FAMILIES = {"dz": lambda t: (t, t, 1.0), "dp": lambda t: (t, t, t), "zs": lambda
 
 
 def channels(a):
-    """{code: lambda}; codes <family><100 t>, e.g. dz100, dp82, zh58."""
+    """{code: lambda}; codes <family><100 t>, e.g. dz100, dp82, zh58. With --idle: native memory noise only,
+    codes dz100 (no idle) and id<N> (N echo pairs on system and memory qubits), no injected errors."""
+    if a.idle:
+        return {("dz100" if n == 0 else f"id{n}"): (1.0, 1.0, 1.0) for n in (int(x) for x in a.idle.split(","))}
     if a.ch:
         out = {}
         for c in a.ch.split(","):
@@ -94,6 +98,13 @@ def build(a, rng):
                         ops += pauli_ops(sample_commutant([P[j]], rng), [off[j]])
                         mem = lay["memory_" + kind][j]
                         ops += pauli_ops([int(rng.choice(4, p=pp)) for _ in mem], mem)
+                        n_idle = int(code[2:]) if code.startswith("id") else 0
+                        if n_idle:                       # native idle: twirled echo train on system and memory qubits
+                            for q in [off[j]] + list(mem):
+                                T = [int(rng.integers(4))]
+                                ops += pauli_ops(T, [q]) + [("BARRIER", (q,), ())]
+                                ops.append(("ECHO", (q,), (n_idle,)))     # expanded at compilation (circuits.expand_echo)
+                                ops += pauli_ops(T, [q])
                     for j in act:
                         if kind == "bareF": ops += shift(FRAME_UD, off[j])
                         ops += list(reversed(shift(ENC[kind], off[j])))
@@ -114,12 +125,15 @@ def main():
     ap.add_argument("--paths", help="sites as s-m1[-m2-m3], comma separated (physical qubits)")
     ap.add_argument("--kinds", default="bare", help="bare, bareF (best memory frame) and/or rep3"); ap.add_argument("--a", default="1.00,0.80", help="dephasing parameters a")
     ap.add_argument("--ch", default="", help="channel codes, e.g. dz100,dp82,zh58 (overrides --a)")
+    ap.add_argument("--idle", default="", help="lifetime scan: echo-pair counts N, e.g. 0,32,64,128 (native noise only; overrides --ch)")
     ap.add_argument("--circ", type=int, default=4000); ap.add_argument("--shots", type=int, default=40)
     ap.add_argument("--ro", type=int, default=0, help="interleaved readout-calibration circuits per state (RO: number per state)")
     ap.add_argument("--tag", default=""); ap.add_argument("--batch", type=int, default=150); ap.add_argument("--seed", type=int, default=7)
     ap.add_argument("--amend", action="store_true", help="server-side readout correction (not recommended)")
     ap.add_argument("--chip", default=os.path.join(DATA, "chip.json")); ap.add_argument("--fetch_chip", action="store_true")
     ap.add_argument("--status", action="store_true")
+    ap.add_argument("--nowait", action="store_true", help="collect only jobs that are already finished; do not wait for the others")
+    ap.add_argument("--drop", default="", help="comma-separated job ids to forget; their circuits are submitted again in this call")
     a = ap.parse_args()
     os.makedirs(DATA, exist_ok=True)
     if a.fetch_chip:
@@ -156,6 +170,11 @@ def main():
             print(f"  {jid}: {len(j['keys'])} circuits, submitted {j['submitted']}: "
                   f"{'COLLECTED' if done else (runner.status(jid) if a.mode == 'origin' else 'dryrun')}")
         return
+    for jid in [x for x in a.drop.split(",") if x]:
+        if jid in jobs:
+            print(f"  dropping {jid} ({len(jobs[jid]['keys'])} circuits): they will be submitted again", flush=True)
+            jobs.pop(jid)
+    json.dump(jobs, open(jobs_f, "w"), indent=1, default=str)
     pending = {k for j in jobs.values() for k in j["keys"]}
     todo = [r for r in recs if r["key"] not in raw and r["key"] not in pending]
     queue = [todo[i:i + a.batch] for i in range(0, len(todo), a.batch)]
@@ -178,6 +197,16 @@ def main():
             continue
         if hasattr(runner, "n_expected"):
             runner.n_expected[jid], runner.shots_of[jid] = len(j["keys"]), j["shots"]
+        if a.nowait and hasattr(runner, "status"):
+            st = runner.status(jid)
+            if st not in ("FINISHED", "FAILED"):
+                try:      # the status endpoint can lag behind: accept a complete result
+                    n_ = len(runner.qc.QCloudJob(jid).result().get_counts_list() or [])
+                except Exception:
+                    n_ = 0
+                if n_ == len(j["keys"]): st = "FINISHED"
+            if st not in ("FINISHED", "FAILED"):
+                print(f"  {jid}: {st}, not collected yet (--nowait)", flush=True); continue
         try:
             counts, info = runner.fetch(jid)
         except JobFailed as e:

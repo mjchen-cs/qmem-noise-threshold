@@ -1,0 +1,30 @@
+{
+ "module": "ineq2_main_axis_z",
+ "claim": "Inequality 2: relaxed_code <= 1 for r in [0.8,1], axis z, outside the corner regions",
+ "domain": "(alpha,beta,s,r) in [0,1] x [0,1/2] x [1/2,1] x [0.8,1] (symmetry-reduced); outside the threshold ball discarded; corner regions closed by ineq2_xcorner_lemma (axis x) and ineq2_zcorner_lemma (axis z)",
+ "precision": "Arb ball arithmetic, 53-bit midpoints, outward rounding",
+ "boxes_visited": 2634877,
+ "leaves_certified": {
+  "class0_in_Omega": 7845,
+  "theta_compensation_3D": 221,
+  "theta_compensation": 648097,
+  "corner_lemma": 43,
+  "relaxed_sum<=2": 475466,
+  "condition_C_all_classes": 10840
+ },
+ "leaves_discarded": {
+  "discard_outside_domain": 173140
+ },
+ "leaves_uncertified": 0,
+ "max_depth": 32,
+ "coverage_exact": true,
+ "min_margin": {
+  "class0_in_Omega": 8.533977624819444e-06,
+  "theta_compensation_3D": 0.002783346738590431,
+  "theta_compensation": 7.334459417585037e-08,
+  "relaxed_sum<=2": 3.2016869155881977e-09,
+  "condition_C_all_classes": 2.5024982466259615e-06
+ },
+ "runtime_s": 104.5,
+ "status": "PASSED"
+}

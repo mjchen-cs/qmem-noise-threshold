@@ -40,7 +40,23 @@ def _ry(t): return np.array([[np.cos(t / 2), -np.sin(t / 2)], [np.sin(t / 2), np
 def _rx(t): return np.array([[np.cos(t / 2), -1j * np.sin(t / 2)], [-1j * np.sin(t / 2), np.cos(t / 2)]], complex)
 
 
+def expand_echo(ops):
+    """Expand compact ("ECHO", (q,), (N,)) entries into N pairs [X, BARRIER, X, BARRIER] on qubit q."""
+    if not any(o[0] == "ECHO" for o in ops):
+        return ops
+    out = []
+    for name, qs, ps in ops:
+        if name == "ECHO":
+            q = qs[0]
+            for _ in range(int(ps[0])):
+                out += [("X", (q,), ()), ("BARRIER", (q,), ()), ("X", (q,), ()), ("BARRIER", (q,), ())]
+        else:
+            out.append((name, qs, ps))
+    return out
+
+
 def apply_ops(psi, ops, nq):
+    ops = expand_echo(ops)
     psi = psi.reshape([2] * nq)
     for name, qs, ps in ops:
         if name in _G1 or name in ("RZ", "RY", "RX", "RPHI"):
@@ -185,6 +201,7 @@ def _rphi(theta, phi):
 
 
 def native_1q(ops, tol=1e-9):
+    ops = expand_echo(ops)
     pend, out = {}, []
 
     def emit(q, keep_frame):

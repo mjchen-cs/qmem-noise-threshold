@@ -1,0 +1,22 @@
+{
+ "module": "ineq1_main_axis_y_negative_control",
+ "claim": "NEGATIVE CONTROL (false target F >= 0.05): Inequality 1: Petz_code <= 1, i.e. F(r) >= 0 for r in [0,0.8], axis y, outside the corner regions",
+ "domain": "(alpha,beta,s,r) in [0,1] x [0,1/2] x [1/2,1] x [0,0.8] (symmetry-reduced); outside the threshold ball discarded; corner regions (s <= 0.6 and alpha+beta >= 0.8; s >= 0.75) closed by ineq1_corner_lemmas",
+ "precision": "Arb ball arithmetic, 53-bit midpoints, outward rounding",
+ "boxes_visited": 6269203,
+ "leaves_certified": {
+  "F_lower>=0": 1120137,
+  "corner_lemma": 36139
+ },
+ "leaves_discarded": {
+  "discard_outside_domain": 661464
+ },
+ "leaves_uncertified": 1287688,
+ "max_depth": 32,
+ "coverage_exact": true,
+ "min_margin": {
+  "F_lower>=0": 5.823112922409557e-09
+ },
+ "runtime_s": 47.0,
+ "status": "CONTROL OK (uncertified leaves found, as expected)"
+}

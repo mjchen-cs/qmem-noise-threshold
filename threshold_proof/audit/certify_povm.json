@@ -1,0 +1,14 @@
+{
+ "module": "certify_povm",
+ "claim": "K_c(4) > K_c(1)^4 for the stated qubit-block instance (non-multiplicativity)",
+ "domain": "single instance r=0.5415136904655921, lambda=(-0.1629,-0.5853,0.4283), n=4",
+ "precision_bits": 53,
+ "povm_elements": 1921,
+ "gershgorin_eta": 2.1610363104049128e-13,
+ "certified_collective_lower": 0.271981370036199,
+ "product_optimum_upper": 0.271974890034116,
+ "ratio_lower": 1.0000238257365675,
+ "min_margin": 6.480002083019441e-06,
+ "runtime_s": 7.6,
+ "status": "PASSED"
+}

@@ -1,0 +1,21 @@
+{
+ "module": "ineq1_zcorner_axis_z",
+ "claim": "Inequality 1: Petz_code <= 1 (F >= 0) on the corner region, axis z",
+ "domain": "z corner s >= 0.75: (phi,rho,kap,r) in [0,0.5] x [0,sqrt 2] x [0,1] x [0,0.8]",
+ "precision": "Arb ball arithmetic, 53-bit midpoints, outward rounding",
+ "boxes_visited": 91703,
+ "leaves_certified": {
+  "dF>0": 41145
+ },
+ "leaves_discarded": {
+  "discard_outside_ball": 4707
+ },
+ "leaves_uncertified": 0,
+ "max_depth": 28,
+ "coverage_exact": true,
+ "min_margin": {
+  "dF>0": 3.8734540992901856e-05
+ },
+ "runtime_s": 2.4,
+ "status": "PASSED"
+}

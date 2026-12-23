@@ -1,0 +1,15 @@
+{
+ "module": "q513_symmetry_check",
+ "checks": {
+  "cyclic": true,
+  "klein_X": true,
+  "klein_Y": true,
+  "klein_Z": true,
+  "cyclic_classwise": true,
+  "klein_X_classwise": true,
+  "klein_Y_classwise": true,
+  "klein_Z_classwise": true
+ },
+ "status": "PASSED",
+ "runtime_s": 24.8
+}

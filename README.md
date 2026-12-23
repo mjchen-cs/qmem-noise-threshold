@@ -1,12 +1,12 @@
-# Noise threshold of quantum-memory advantage in learning
+# Noise threshold for learning with quantum memory
 
-
-Code for the paper *Sharp noise threshold for learning with quantum memory*:
-theory and numerics for the threshold $\lambda_X^2+\lambda_Y^2+\lambda_Z^2=1$, the experiments on the
-Wukong 180 superconducting processor, their analysis, and the figures. Raw data: https://figshare.com/s/113a67455bf9eacda354 (see [`data/README.md`](data/README.md)).
+Code for the paper *Noise threshold for learning with quantum memory*:
+theory and numerics for the threshold $\lambda_X^2+\lambda_Y^2+\lambda_Z^2=1$, the computer-assisted proof for
+common measurements on coherent code memories, the experiments on the Wukong 180 (Origin Quantum) and ibm_kingston (IBM)
+superconducting processors, their analysis, and the figures. Raw data: https://figshare.com/s/113a67455bf9eacda354 (see [`data/README.md`](data/README.md)).
 
 ```
-
+git clone https://github.com/mjchen-cs/qmem-noise-threshold.git
 ```
 
 ```
@@ -22,11 +22,13 @@ pip install -r requirements.txt
 | `stabilizer_K.py` | Supp. S7 | classical formula $K=2^k2^{-H_2(L\mid E)}$ for stabilizer-code memories, checked against the general formula |
 | `stabilizer_scan.py` | Supp. S8 | random stabilizer codes, `python stabilizer_scan.py 7` (300 codes) |
 | `stabilizer_depolarizing.py` | Supp. S7 | depolarizing noise at $1/\sqrt3$: averaged versus syndrome-conditioned values |
-| `code_thresholds.py` | Fig. 1a, Supp. S4 | per-site factors and thresholds of coded memories (table of 13 codes) |
+| `code_thresholds.py` | Supp. S4 | Walsh-Hadamard evaluation of coded memories (used by the next script) |
+| `code_thresholds_uniform.py` | Fig. 1b, Supp. Fig. S16b, Supp. S4 | per-site factor $\mu_{\rm soft}$ and thresholds of coded memories for a uniformly drawn Pauli operator; writes `code_thresholds_uniform.json` |
+| `memory_factor.py` | Figs. 1c, 5, 7 | exact per-site factors of the hardware protocols (Bell pair, repetition code) on an ideal processor |
 
 ## Hardware (`hardware/`)
 
-Requires `pyqpanda3` and an Origin Quantum API key in the environment variable `ORIGIN_API_KEY`
+Origin Quantum scripts require `pyqpanda3` and an Origin Quantum API key in the environment variable `ORIGIN_API_KEY`
 (never written to disk). Every command also runs offline with `--mode dryrun` (exact simulation plus readout flips).
 
 | Script | What it does |
@@ -35,21 +37,49 @@ Requires `pyqpanda3` and an Origin Quantum API key in the environment variable `
 | `cloud.py` | cloud back end (cloud optimization and server-side readout correction off by default) and dry-run back end |
 | `run.py` | experiments: `MS` (all sites at once), `MSI` (one site at a time), `RO` (readout calibration); resumable |
 | `screen.py` | empirical screening of chains and pairs |
-| `analyze.py` | per-site factors $\nu_j$, factorization ratio $R_w$, joint advantage $\log_2A_w$ with bootstrap intervals; frame alignment from the interleaved noiseless circuits |
+| `analyze.py` | per-site factors $\nu_j$, factorization ratio $R_w$ and joint quantities with bootstrap intervals; frame alignment from the interleaved noiseless circuits |
+| `analyze_uniform.py` | as `analyze.py`, with the joint advantage $\log_2A_w$ for a uniformly drawn Pauli operator (per-site factor $\mu_j=\nu_j^{3/4}$); option `--pols` runs selected settings |
 | `mitigate.py` | per-site factors with and without linear tensor-product readout mitigation |
 | `drift.py` | common-mode drift check across submission batches |
+| `run.py --idle` | lifetime scan on Wukong 180: twirled trains of N echo pairs on both qubits of every pair (Fig. 8c); `--nowait`, `--drop` collect finished jobs and resubmit hung ones |
+| `idle_char.py` | idle channel of single qubits under twirled echo trains (Supplementary Section S20) |
+| `ident.py` | identification of a hidden Pauli operator with one-shot uses on Wukong 180 (Bell and memoryless product protocols; decoder by Walsh-Hadamard transform) |
+| `ibm_compare.py` | read-only comparison of IBM back ends and selection of Bell pairs with no coupler between pairs (writes `ibm_calib/`); uses no processor time |
+| `ibm_run.py` | IBM experiments with Qiskit Runtime (SamplerV2, job mode): `life` (lifetime of 16 Bell pairs, Fig. 8a,b), `a2` (identification, Fig. 9), `pilot`, `collect`, `analyze`, `ledger`; per-job time cap and a local ledger that refuses submissions beyond a budget; `--dry` runs a local simulation. Decoders: Walsh-Hadamard transform for n <= 12, exact split-half search for n = 16 |
+| `ibm_predict.py` | zero-parameter prediction of the identification success from the letter factors of a lifetime run (Fig. 9) |
 | `compile_tests/` | compilation control tests (cloud optimization, single-$Z$ test, gate cancellation) |
 
 Reproducing the analysis from the deposited data:
 
 ```
 cd hardware
-python analyze.py  --step MS --mode origin_pairs_raw --B 200        # Fig. 2 numbers
+python analyze_uniform.py --step MS --mode origin_pairs_raw --B 2000   # Fig. 5 (writes MS_summaryU_origin_pairs_raw.json)
+python analyze_uniform.py --step MS --mode origin_phase --B 2000       # Fig. 6
 python drift.py    --mode origin_pairs_raw
-python mitigate.py --run MS_origin_code_raw --ro RO_origin_ro        # Fig. 3, run 1
-python mitigate.py --run MS_origin_code_ro                           # Fig. 3, run 2 (interleaved readout calibration)
+python mitigate.py --run MS_origin_code_raw --ro RO_origin_ro        # Fig. 7, first day, run 1
+python mitigate.py --run MS_origin_code_ro                           # Fig. 7, first day, run 2 (interleaved readout calibration)
 python screen.py   --size 2 --collect --qmin 0.7                     # site selection
 ```
+
+IBM runs (credentials only from the environment: `QISKIT_IBM_TOKEN`, optional `QISKIT_IBM_INSTANCE`):
+
+```
+python ibm_compare.py                                                    # choose back end and Bell pairs (no processor time)
+python ibm_run.py life --backend ibm_kingston --pairs 16 --times 0,5,10,15,20,30,45,70 --tau 5 --circ 100 --shots 32
+python ibm_run.py a2   --backend ibm_kingston --n 12 --store 0 --nP 10 --pool 512
+python ibm_run.py a2   --backend ibm_kingston --n 16 --store 0,15,30 --nP 10 --pool 512
+python ibm_run.py life --backend ibm_kingston --pairs 12 --times 0,4,8,12,16,24 --tau 4 --circ 100 --shots 32 --tag life4
+python ibm_run.py a2   --backend ibm_kingston --n 12 --store 4 --tau 4 --nP 10 --pool 2048 --tag a2_n12_t4   # also 8, 12 (pool 4096)
+python ibm_run.py collect --backend ibm_kingston
+python ibm_run.py analyze --tag life
+python ibm_run.py analyze --tag a2_n16 --Ns 128,256,512 --only_store 0
+```
+
+Note on storage times: the runs `life`, `a2_n12` and `a2_n16` of 23 December 2026 were taken with an earlier version of
+`ibm_run.py` whose echo block was twice the requested `--tau`; their actual storage times are 10.05 us per block
+(requested 5, 10, 15, ... us correspond to 10.05, 20.1, 30.15, ... us). The current version uses blocks of length `--tau`
+and records the actual time (`store_actual_us`) in every manifest; `ibm_predict.py` and the figure scripts convert the
+older runs.
 
 Repeating the main experiment (about 450 s of processor time):
 
@@ -61,11 +91,35 @@ python run.py --step MS --mode origin --paths 94-104,92-102,119-128,131-141,129-
 
 ## Figures (`figures/`)
 
-`fig1_threshold.py`, `fig2_scaling.py` (needs `data/MS_summary_origin_pairs_raw.json` from `analyze.py`),
-`fig3_code.py` (needs the two `*_mitigate.json` files from `mitigate.py`).
+Main text, current numbering:
 
-Extended Data figures: `ed1_kmax.py`, `ed2_stabilizer.py`, `ed3_codes.py` (theory) and `ed_hardware.py`
-(Extended Data Figs. 4–8, reads the deposited data).
+| Figure | Script |
+|---|---|
+| Fig. 1 | `figures/nc/nc_fig1.py` |
+| Figs. 2-4 (common measurements: hierarchy on Newton's memory, relay of the two certificates, collective gain) | `figures/nc_v5/newton_hierarchy.py`, `newton_vs_r.py`, `km_exact.py`, `relay_data.py`, `gain_data.py` (data), then `make_main_figs.py` |
+| Figs. 5, 6, 7 (nine Bell pairs, threshold diagram, coded memory) | `figures/nc/nc_fig2.py`, `nc_fig3.py`, `nc_fig4.py` (run `hardware/analyze_uniform.py` first) |
+| Fig. 8 (lifetime) | `figures/nc_v5/make_fig8.py` |
+| Fig. 9 (identification) | `figures/nc_v5/make_fig9.py` (uses `hardware/ibm_predict.py`) |
+
+The scripts read the deposited data from `DATA_DIR` (default `data/`). Supplementary figures: `ed1_kmax.py`, `ed2_stabilizer.py`
+(Supplementary Figs. S1, S2), `ed_hardware.py` (S3 to S6 and S9), `fig3_code.py`, `sfig_frame.py`,
+`../supplement/supp_figures.py`, `figures/nc/nc_fig5.py` and `nc_fig6.py` (Supplementary Figs. S15 and S16),
+`supplement/common_scans/make_figs.py` (S17), `figures/nc_v5/make_figS_idle.py` (S18). Older scripts in `figures/`
+(`fig1_threshold.py`, `fig2_scaling.py`, `fig3_phase.py`, `fig4_bias.py`, `ed3_codes.py`) are kept for reference only.
+
+## Computer-assisted proof (`threshold_proof/`)
+
+Interval-arithmetic proof of the theorem for common measurements on the three-qubit bit-flip code and of the five-qubit-code
+case (Supplementary Section S18). `python run_all.py` runs every module with audits (exact coverage of the domain by closed
+boxes, smallest certified margin per closure rule, negative controls that must fail) and writes `AUDIT.md`; see
+`threshold_proof/README.md`. Exact package versions are in `threshold_proof/requirements.txt`.
+
+## Supplementary numerics (`supplement/`)
+
+* `supplement/common_scans/`: numerical scans beyond the theorem (repetition codes m = 3-9, [[5,1,3]] and [[7,1,3]], rotated
+  probes), helper modules used by the figure scripts (Supplementary Section S19; see its README).
+* `supplement/proof_css/css_d1_certificate.py`: exact certificate of the CSS lemma for one syndrome bit (Supplementary
+  Section S7, Proposition S7.2): non-negative Bernstein coefficients and the closed form.
 
 ## License
 

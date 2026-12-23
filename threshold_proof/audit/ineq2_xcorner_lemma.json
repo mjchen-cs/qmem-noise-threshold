@@ -1,0 +1,22 @@
+{
+ "module": "ineq2_xcorner_lemma",
+ "claim": "Inequality 2, x corner, axis x: relaxed bound <= 1 for u = s-1/2 <= 0.05, a+b <= 0.1, r in [0.8,1]",
+ "domain": "(sigma,mu,tau,r) in [0,sqrt(2h)] x [0,0.6] x [0,1] x [0.8,1], h=0.05; boxes with sigma*mu > h or outside the ball discarded",
+ "precision": "Arb ball arithmetic, 53-bit midpoints, outward rounding",
+ "boxes_visited": 12453,
+ "leaves_certified": {
+  "M>0 and th1<1": 4310
+ },
+ "leaves_discarded": {
+  "discard_outside_corner": 979,
+  "discard_outside_ball": 938
+ },
+ "leaves_uncertified": 0,
+ "max_depth": 38,
+ "coverage_exact": true,
+ "min_margin": {
+  "M>0 and th1<1": 1.2906471254514607e-05
+ },
+ "runtime_s": 2.4,
+ "status": "PASSED"
+}

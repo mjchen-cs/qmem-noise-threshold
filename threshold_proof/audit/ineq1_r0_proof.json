@@ -1,0 +1,15 @@
+{
+ "module": "ineq1_r0_proof",
+ "claim": "F(0) = 1 - sum_c w_c |lambda_c|^2 >= 0 on the threshold ball (Proposition r=0)",
+ "domain": "(alpha,beta,s) in the threshold ball",
+ "precision": "exact symbolic (SymPy 1.14.0)",
+ "checks": {
+  "dS/dp = 6 rho2 (4 sigma - 1)/(sigma (3 sigma - 1))": true,
+  "dB/drho2 = 3 rho2^2 (8 sigma - 3)/(2 sigma (3 sigma - 1))": true,
+  "B(2 sigma, sigma) = 1": true,
+  "sign factors negative on (0,1/4)": true,
+  "sigma = 1/4: S = 8 rho2^3": true
+ },
+ "runtime_s": 0.2,
+ "status": "PASSED"
+}
