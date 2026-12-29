@@ -1,12 +1,14 @@
-# Noise threshold for learning with quantum memory
+# Quantum learning survives any memory loss short of total
 
-Code for the paper *Noise threshold for learning with quantum memory*:
-theory and numerics for the threshold $\lambda_X^2+\lambda_Y^2+\lambda_Z^2=1$, the computer-assisted proof for
+Code for the paper *Quantum learning survives any memory loss short of total* (earlier versions: *Noise threshold for learning with
+quantum memory*): learning with a lossy memory (an exponential advantage at every loss below one, exact end points for stabilizer codes and
+for blocks of system qubits), theory and numerics for the threshold
+$\lambda_X^2+\lambda_Y^2+\lambda_Z^2=1$, the computer-assisted proof for
 common measurements on coherent code memories, the experiments on the Wukong 180 (Origin Quantum) and ibm_kingston (IBM)
 superconducting processors, their analysis, and the figures. Raw data: https://figshare.com/s/113a67455bf9eacda354 (see [`data/README.md`](data/README.md)).
 
 ```
-
+git clone https://github.com/mjchen-cs/qmem-noise-threshold.git
 ```
 
 ```
@@ -23,8 +25,26 @@ pip install -r requirements.txt
 | `stabilizer_scan.py` | Supp. S8 | random stabilizer codes, `python stabilizer_scan.py 7` (300 codes) |
 | `stabilizer_depolarizing.py` | Supp. S7 | depolarizing noise at $1/\sqrt3$: averaged versus syndrome-conditioned values |
 | `code_thresholds.py` | Supp. S4 | Walsh-Hadamard evaluation of coded memories (used by the next script) |
-| `code_thresholds_uniform.py` | Fig. 1b, Supp. Fig. S16b, Supp. S4 | per-site factor $\mu_{\rm soft}$ and thresholds of coded memories for a uniformly drawn Pauli operator; writes `code_thresholds_uniform.json` |
-| `memory_factor.py` | Figs. 1c, 5, 7 | exact per-site factors of the hardware protocols (Bell pair, repetition code) on an ideal processor |
+| `code_thresholds_uniform.py` | Supp. Fig. S16b, Supp. S4 | per-site factor $\mu_{\rm soft}$ and thresholds of coded memories for a uniformly drawn Pauli operator; writes `code_thresholds_uniform.json` |
+| `memory_factor.py` | Fig. 3, Supp. Fig. S20 | exact per-site factors of the hardware protocols (Bell pair, repetition code) on an ideal processor |
+
+### Learning at any loss (`theory/any_loss/`, Supp. S24)
+
+| Script | What it does |
+|---|---|
+| `one_excitation.py` | probe with one excitation shared by many memory qubits (Theorems 1 and 2b): density matrices against the closed formula, the limit of large memories, the heralded protocol and its memory overhead (Supp. Table S23) |
+| `optimize_Kc.py` | joint numerical optimization of probe and measurement for the common-measurement quantity at the end points; needs `jax` |
+| `operational_checks.py` | Lemma S24.1 and the Bhattacharyya bound behind Theorem S24.2 on random states and measurements |
+| `clifford_bell.py` | Bell pairs with a random Clifford operation against a fixed frame, maximum-likelihood identification (Supp. Table S22); needs `stim` |
+
+### End of storage and stabilizer codes under loss (`theory/beyond_storage/`, Supp. S21)
+
+| Script | What it does |
+|---|---|
+| `check.py` | condition for zero capacity (antidegradable Pauli channels) against a semidefinite program; needs `cvxpy` |
+| `erasure.py` | loss: growth rates of Bell pairs and random codes; enumeration of $K$ at loss 2/3 over random stabilizer codes |
+| `loss_induction.py` | loss, all stabilizer codes (Theorem S21.2): counting formula against density matrices, the one-step inequality, its six local cases, different loss probabilities |
+| `conv1.py` | loss 2/3: $K$ from logical operators supported on the kept qubits, cleaning lemma, three-colouring bound for one logical qubit |
 
 ## Hardware (`hardware/`)
 
@@ -41,23 +61,24 @@ Origin Quantum scripts require `pyqpanda3` and an Origin Quantum API key in the 
 | `analyze_uniform.py` | as `analyze.py`, with the joint advantage $\log_2A_w$ for a uniformly drawn Pauli operator (per-site factor $\mu_j=\nu_j^{3/4}$); option `--pols` runs selected settings |
 | `mitigate.py` | per-site factors with and without linear tensor-product readout mitigation |
 | `drift.py` | common-mode drift check across submission batches |
-| `run.py --idle` | lifetime scan on Wukong 180: twirled trains of N echo pairs on both qubits of every pair (Fig. 8c); `--nowait`, `--drop` collect finished jobs and resubmit hung ones |
+| `run.py --idle` | lifetime scan on Wukong 180: twirled trains of N echo pairs on both qubits of every pair (Fig. 4d); `--nowait`, `--drop` collect finished jobs and resubmit hung ones |
 | `idle_char.py` | idle channel of single qubits under twirled echo trains (Supplementary Section S20) |
 | `ident.py` | identification of a hidden Pauli operator with one-shot uses on Wukong 180 (Bell and memoryless product protocols; decoder by Walsh-Hadamard transform) |
 | `ibm_compare.py` | read-only comparison of IBM back ends and selection of Bell pairs with no coupler between pairs (writes `ibm_calib/`); uses no processor time |
-| `ibm_run.py` | IBM experiments with Qiskit Runtime (SamplerV2, job mode): `life` (lifetime of 16 Bell pairs, Fig. 8a,b), `a2` (identification, Fig. 9), `pilot`, `collect`, `analyze`, `ledger`; per-job time cap and a local ledger that refuses submissions beyond a budget; `--dry` runs a local simulation. Decoders: Walsh-Hadamard transform for n <= 12, exact split-half search for n = 16 |
-| `ibm_predict.py` | zero-parameter prediction of the identification success from the letter factors of a lifetime run (Fig. 9) |
+| `ibm_run.py` | IBM experiments with Qiskit Runtime (SamplerV2, job mode): `life` (lifetime of 16 Bell pairs, Fig. 4b,c), `a2` (identification, Fig. 5), `pilot`, `collect`, `analyze`, `ledger`; per-job time cap and a local ledger that refuses submissions beyond a budget; `--dry` runs a local simulation. Decoders: Walsh-Hadamard transform for n <= 12, exact split-half search for n = 16 |
+| `ibm_run.py loss`, `analyze_loss.py` | loss experiment (Fig. 2): injected, recorded loss of the memory qubits; analysis and parameter-free prediction |
+| `ibm_predict.py` | zero-parameter prediction of the identification success from the letter factors of a lifetime run (Fig. 5) |
 | `compile_tests/` | compilation control tests (cloud optimization, single-$Z$ test, gate cancellation) |
 
 Reproducing the analysis from the deposited data:
 
 ```
 cd hardware
-python analyze_uniform.py --step MS --mode origin_pairs_raw --B 2000   # Fig. 5 (writes MS_summaryU_origin_pairs_raw.json)
-python analyze_uniform.py --step MS --mode origin_phase --B 2000       # Fig. 6
+python analyze_uniform.py --step MS --mode origin_pairs_raw --B 2000   # Fig. 3 (writes MS_summaryU_origin_pairs_raw.json)
+python analyze_uniform.py --step MS --mode origin_phase --B 2000       # Supp. Fig. S19
 python drift.py    --mode origin_pairs_raw
-python mitigate.py --run MS_origin_code_raw --ro RO_origin_ro        # Fig. 7, first day, run 1
-python mitigate.py --run MS_origin_code_ro                           # Fig. 7, first day, run 2 (interleaved readout calibration)
+python mitigate.py --run MS_origin_code_raw --ro RO_origin_ro        # Supp. Fig. S20, first day, run 1
+python mitigate.py --run MS_origin_code_ro                           # Supp. Fig. S20, first day, run 2 (interleaved readout calibration)
 python screen.py   --size 2 --collect --qmin 0.7                     # site selection
 ```
 
@@ -70,7 +91,9 @@ python ibm_run.py a2   --backend ibm_kingston --n 12 --store 0 --nP 10 --pool 51
 python ibm_run.py a2   --backend ibm_kingston --n 16 --store 0,15,30 --nP 10 --pool 512
 python ibm_run.py life --backend ibm_kingston --pairs 12 --times 0,4,8,12,16,24 --tau 4 --circ 100 --shots 32 --tag life4
 python ibm_run.py a2   --backend ibm_kingston --n 12 --store 4 --tau 4 --nP 10 --pool 2048 --tag a2_n12_t4   # also 8, 12 (pool 4096)
+python ibm_run.py loss --backend ibm_kingston --pairs 16 --circ 2000 --shots 32 --cap_s 600   # about 2.4 min
 python ibm_run.py collect --backend ibm_kingston
+python analyze_loss.py
 python ibm_run.py analyze --tag life
 python ibm_run.py analyze --tag a2_n16 --Ns 128,256,512 --only_store 0
 ```
@@ -91,17 +114,27 @@ python run.py --step MS --mode origin --paths 94-104,92-102,119-128,131-141,129-
 
 ## Figures (`figures/`)
 
-Main text, current numbering:
+All five main-text figures and Supplementary Figs. S19-S23 are drawn by `figures/main/`:
 
-| Figure | Script |
+```
+cd figures/main
+python all.py        # writes fig1.pdf ... fig5.pdf and sfigS19.pdf ... sfigS23.pdf; needs rsvg-convert, pdflatex and poppler (pdfinfo, pdftoppm)
+```
+
+The script names (`f5`, `p5.pdf`, ...) keep an earlier numbering; `all.py` maps it to the published one. `numbers/` holds the plotted numbers, so no raw data are needed. They are produced by
+
+| Numbers | Source |
 |---|---|
-| Fig. 1 | `figures/nc/nc_fig1.py` |
-| Figs. 2-4 (common measurements: hierarchy on Newton's memory, relay of the two certificates, collective gain) | `figures/nc_v5/newton_hierarchy.py`, `newton_vs_r.py`, `km_exact.py`, `relay_data.py`, `gain_data.py` (data), then `make_main_figs.py` |
-| Figs. 5, 6, 7 (nine Bell pairs, threshold diagram, coded memory) | `figures/nc/nc_fig2.py`, `nc_fig3.py`, `nc_fig4.py` (run `hardware/analyze_uniform.py` first) |
-| Fig. 8 (lifetime) | `figures/nc_v5/make_fig8.py` |
-| Fig. 9 (identification) | `figures/nc_v5/make_fig9.py` (uses `hardware/ibm_predict.py`) |
+| Fig. 1 (`fig1_rates.json`) | `fig1bcd.py` |
+| Supp. Figs. S21-S23 (`newton_*.json`, `relay.json`, `scan_repcodes_dist.json`, `gain.json`) | `figures/nc_v5/newton_hierarchy.py`, `newton_vs_r.py`, `relay_data.py`, `gain_data.py`, `supplement/common_scans/scan_repcodes3.py`, `figures/main/newton_fine.py` |
+| Fig. 3, Supp. Figs. S19, S20 (`MS_*.json`, `fig3_numbers.json`, `fig4_numbers.json`, `site_G.json`, `rob.json`, `sim_astar.json`, `dp_byw.json`) | `hardware/analyze_uniform.py`, `hardware/mitigate.py`, `figures/nc/`, `supplement/supp_compute.py`, `supp_simulate.py` |
+| Fig. 4 (`IBM_life_summary.json`, `MS_summary_origin_life.json`) | `hardware/ibm_run.py analyze`, `hardware/analyze.py` |
+| Fig. 5 (`scores.json`, `fig9_rates.py`) | `figures/main/scores.py`, `hardware/ibm_run.py analyze` |
+| Fig. 2 (`loss.json`) | `hardware/analyze_loss.py` |
 
-The scripts read the deposited data from `DATA_DIR` (default `data/`). Supplementary figures: `ed1_kmax.py`, `ed2_stabilizer.py`
+`figures/nc/` and `figures/nc_v5/make_*.py` draw earlier layouts of the same data.
+
+Scripts that need raw data read them from `DATA_DIR` (default `data/`). Supplementary figures: `ed1_kmax.py`, `ed2_stabilizer.py`
 (Supplementary Figs. S1, S2), `ed_hardware.py` (S3 to S6 and S9), `fig3_code.py`, `sfig_frame.py`,
 `../supplement/supp_figures.py`, `figures/nc/nc_fig5.py` and `nc_fig6.py` (Supplementary Figs. S15 and S16),
 `supplement/common_scans/make_figs.py` (S17), `figures/nc_v5/make_figS_idle.py` (S18). Older scripts in `figures/`

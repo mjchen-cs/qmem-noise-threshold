@@ -2,7 +2,7 @@ numpy>=1.24
 scipy>=1.10
 matplotlib>=3.7
 stim>=1.12                # theory/stabilizer_*.py
-statsmodels>=0.14         # figures/nc_v5/make_fig9.py (Wilson intervals)
+statsmodels>=0.14         # figures/main/panels.py (Wilson intervals)
 python-flint==0.9.0       # threshold_proof/, supplement/proof_css/ (exact versions in threshold_proof/requirements.txt)
 mpmath>=1.3
 sympy>=1.12
@@ -10,3 +10,5 @@ pyqpanda3>=0.5            # only for running on the Origin Quantum cloud
 qiskit>=2.0               # only for the IBM experiments
 qiskit-ibm-runtime>=0.40  # only for the IBM experiments
 qiskit-aer>=0.15          # only for ibm_run.py --dry
+cvxpy>=1.4                 # only for theory/beyond_storage/check.py
+jax>=0.4                  # only for theory/any_loss/optimize_Kc.py

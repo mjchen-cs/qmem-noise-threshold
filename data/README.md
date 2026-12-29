@@ -11,13 +11,13 @@ folder (or set the environment variable `DATA_DIR`). Every experiment folder con
 
 | Folder | Content | Used in |
 |---|---|---|
-| `MS_origin_pairs_raw` | 9 Bell pairs, a = 1.00, 0.40, 0.56, 0.64, 0.72, 0.80, 0.88; 4,000 circuits × 40 shots each; raw counts | Fig. 5 |
+| `MS_origin_pairs_raw` | 9 Bell pairs, a = 1.00, 0.40, 0.56, 0.64, 0.72, 0.80, 0.88; 4,000 circuits × 40 shots each; raw counts | Fig. 3 |
 | `MS_origin_pairs` | the same with the platform's readout correction (amend) | Supplementary S9 |
-| `MS_origin_code_raw` | chain 111-120-129-138, bare and rep3, a = 1.00, 0.48–0.80; 3,000 circuits per setting | Fig. 7 (run 1) |
-| `RO_origin_ro` | readout calibration for run 1 | Fig. 7 (run 1) |
-| `MS_origin_code_ro` | same chain, a = 1.00, 0.52–0.64, 4,000 circuits per setting, interleaved readout calibration | Fig. 7 (run 2) |
+| `MS_origin_code_raw` | chain 111-120-129-138, bare and rep3, a = 1.00, 0.48–0.80; 3,000 circuits per setting | Supplementary Fig. S20 (run 1) |
+| `RO_origin_ro` | readout calibration for run 1 | Supplementary Fig. S20 (run 1) |
+| `MS_origin_code_ro` | same chain, a = 1.00, 0.52–0.64, 4,000 circuits per setting, interleaved readout calibration | Supplementary Fig. S20 (run 2) |
 | `MS_origin_pilotch` | nine pairs, second day: pilot (a = 1.00, 0.28; eta = 0.62, 0.78), 400 circuits | site check |
-| `MS_origin_phase` | nine pairs, second day: threshold scan, dephasing a = 0.20–0.34 and depolarizing eta = 0.55–0.94, 4,000 circuits per setting | Fig. 6, Supplementary S16 |
+| `MS_origin_phase` | nine pairs, second day: threshold scan, dephasing a = 0.20–0.34 and depolarizing eta = 0.55–0.94, 4,000 circuits per setting | Supplementary Fig. S19, Supplementary S16 |
 | `MS_origin_codepilot` | coding chain, second day: pilot | chain check |
 | `MS_origin_bias`, `MS_origin_bias2` | coding chain, second day: bias scans (t, t, lambda_z), lambda_z = 0.95, 0.90 and 1.00, 0.98; 4,000 circuits per setting, interleaved readout calibration | Supplementary Fig. S15, Section S16 |
 | `mcm_test_20261119_0058.json` | mid-circuit measurement test (rejected by the cloud service) | Supplementary S9 |
@@ -37,13 +37,14 @@ and on the IBM Heron processor ibm_kingston on 23 December 2026.
 | Folder | Content | Used in |
 |---|---|---|
 | `IDLE_origin_p1_c3` | Wukong 180, 30 single qubits, twirled echo trains N = 0–256 (440 of 540 circuits × 200 shots); `lambda.json` = letter factors | Supplementary Fig. S18 |
-| `MS_origin_life` | Wukong 180, 9 Bell pairs stored under N = 0, 32, ..., 256 echo pairs, 2,000 circuits × 40 shots per N (13,950 returned) | Fig. 8c |
-| `MS_summary_origin_life.json` | analysis summary of `MS_origin_life` (`hardware/analyze.py --mode origin_life`) | Fig. 8c |
+| `MS_origin_life` | Wukong 180, 9 Bell pairs stored under N = 0, 32, ..., 256 echo pairs, 2,000 circuits × 40 shots per N (13,950 returned) | Fig. 4d |
+| `MS_summary_origin_life.json` | analysis summary of `MS_origin_life` (`hardware/analyze.py --mode origin_life`) | Fig. 4d |
 | `IDLE_origin_p1_mem`, `IDLE_origin_p1_sys` | Wukong 180 after maintenance (23 December), idle characterization of the 18 qubits | Supplementary Section S20 |
-| `IBM_ibm_kingston_life` | ibm_kingston, 16 Bell pairs, 8 storage times (10.05 us echo blocks), 100 frames × 32 shots | Fig. 8a,b; predictions in Fig. 9a |
-| `IBM_ibm_kingston_life4` | first 12 pairs, 6 storage times (4.16 us echo blocks) | predictions in Fig. 9b |
-| `IBM_ibm_kingston_a2_n12`, `IBM_ibm_kingston_a2_n16` | identification, n = 12 (no storage) and n = 16 (storage 0, 30.15, 60.3 us), 10 hidden operators × 512 one-shot uses | Fig. 9a, main text |
-| `IBM_ibm_kingston_a2_n12_t4`, `_t8`, `_t12` | identification, n = 12, storage 4.16, 8.32, 12.48 us, pools of 2,048 or 4,096 uses | Fig. 9b |
+| `IBM_ibm_kingston_life` | ibm_kingston, 16 Bell pairs, 8 storage times (10.05 us echo blocks), 100 frames × 32 shots | Fig. 4b,c; predictions in Fig. 5c |
+| `IBM_ibm_kingston_life4` | first 12 pairs, 6 storage times (4.16 us echo blocks) | predictions in Fig. 5d |
+| `IBM_ibm_kingston_a2_n12`, `IBM_ibm_kingston_a2_n16` | identification, n = 12 (no storage) and n = 16 (storage 0, 30.15, 60.3 us), 10 hidden operators × 512 one-shot uses | Fig. 5b,c, main text |
+| `IBM_ibm_kingston_a2_n12_t4`, `_t8`, `_t12` | identification, n = 12, storage 4.16, 8.32, 12.48 us, pools of 2,048 or 4,096 uses | Fig. 5d |
+| `IBM_ibm_kingston_loss` | ibm_kingston, 16 Bell pairs with injected loss 0, 0.3, 0.45, 0.5, 0.55, 0.6, 0.7 of the memory qubits; 2,000 circuits × 32 shots each, interleaved; loss probability and loss record of every circuit in `manifest.json` (`meta.eps`, `meta.lost`); `loss_compact.npz` = the same data, bit-packed | Fig. 2 |
 | `IBM_ibm_kingston_pilot`, `IBM_ibm_kingston_pilot_a2` | pilot jobs (4 pairs) | cost and pipeline check |
 
 IBM folders contain `manifest.json` (pairs, parameter rows = Pauli frames or channel uses, hidden operators via their seed,

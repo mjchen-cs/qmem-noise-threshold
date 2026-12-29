@@ -10,6 +10,10 @@ Experiments (all on the Bell pairs chosen by ibm_compare.py, read from ibm_calib
          parametrized template with fresh parameters, so all uses of one (n, store) share one compiled circuit.
          Hidden channel = Pauli twirl R from the commutant (s=+1) or anticommutant (s=-1) of P, fresh in every use.
          Decoder without noise model: argmax_{P != I} |sum_t chi_P(R'_t)| (Walsh-Hadamard transform).
+  loss   Memory with flagged loss (storage ends at loss 1/2, learning later). In every parameter row each memory qubit is lost
+         with probability eps: it receives a uniformly random Pauli in every row, which replaces its state by the maximally
+         mixed one, and the loss is recorded (flag). G_l = f lam_l(kept)^2 + (1-f) lam_l(lost)^2, f = 1 - eps.
+         Predicted without fitting: mu_j(eps) = mu_j(0) (1-eps)^(3/4). All eps are interleaved in one job.
   pilot  Small life + a2 jobs that measure the billed time per shot and project the cost of the full plan.
 
 Budget protection
@@ -87,7 +91,7 @@ def check_budget(L, add_s, budget_min):
 
 
 # ------------------------------------------------------------------ circuits (native gates: rz, sx, x, cz, delay)
-def build_template(nq_dev, pairs, store_us, tau_us, dt, align, param_R, twirl_store, meas_all=True):
+def build_template(nq_dev, pairs, store_us, tau_us, dt, align, param_R, twirl_store, meas_all=True, param_M=False):
     """Bell pairs -> [hidden-channel Paulis on system qubits] -> [twirled echo storage on all qubits] -> Bell measurement.
     param_R: parametrized Paulis on the system qubits (a2) or None (life). twirl_store: Pauli frame around the storage
     (parametrized). Returns (circuit, parameter list in order, layout dict)."""
@@ -112,6 +116,10 @@ def build_template(nq_dev, pairs, store_us, tau_us, dt, align, param_R, twirl_st
     if param_R:
         for j, (s, m) in enumerate(pairs):
             pauli_param(s, f"R{j}")
+        qc.barrier()
+    if param_M:                             # injected loss: random Pauli on lost memory qubits, identity on kept ones
+        for j, (s, m) in enumerate(pairs):
+            pauli_param(m, f"M{j}")
         qc.barrier()
     qs = [q for p in pairs for q in p]
     if twirl_store:
@@ -203,12 +211,25 @@ def plan_a2(pairs, n, stores, nP, pool, rng):
     return hid, pubs
 
 
+def plan_loss(pairs, epss, circ, rng):
+    """One PUB; rows of all loss probabilities in random order (interleaved). Flags are kept in the manifest."""
+    n = len(pairs); plan = [(e, i) for e in epss for i in range(circ)]; rng.shuffle(plan)
+    rows, eps, lost = [], [], []
+    for e, _ in plan:
+        L = rng.random(n) < float(e)
+        vals = {f"M{j}": int(rng.integers(4)) if L[j] else 0 for j in range(n)}
+        vals.update({f"T{q}": int(rng.integers(4)) for p in pairs for q in p})
+        rows.append(vals); eps.append(float(e)); lost.append([int(v) for v in L])
+    return [dict(kind="loss", store_us=0.0, param_R=False, param_M=True, twirl=True, rows=rows, meta=dict(eps=eps, lost=lost))]
+
+
 # ------------------------------------------------------------------ run
 def compile_pubs(pubs, pairs, backend, nq_dev, tau_us, dt, align):
     from qiskit import transpile
     out = []
     for pb in pubs:
-        qc, params = build_template(nq_dev, pairs, pb["store_us"], tau_us, dt, align, pb["param_R"], pb["twirl"])
+        qc, params = build_template(nq_dev, pairs, pb["store_us"], tau_us, dt, align, pb["param_R"], pb["twirl"],
+                                    param_M=pb.get("param_M", False))
         if backend is not None:
             qc = transpile(qc, backend=backend, optimization_level=0, initial_layout=list(range(nq_dev)),
                            layout_method="trivial", routing_method="none")
@@ -224,7 +245,7 @@ def submit(a, kind, pubs, pairs, extra):
     nq_dev = backend.num_qubits if backend is not None else max(q for p in pairs for q in p) + 1
     dt = backend.target.dt if backend is not None else 4e-9
     align = 16
-    tag = a.tag or (f"life" if kind == "life" else f"a2_n{a.n}")
+    tag = a.tag or (kind if kind in ("life", "loss") else f"a2_n{a.n}")
     d = os.path.join(DATA, f"IBM_{a.backend}_{tag}" + ("_dry" if a.dry else ""))
     os.makedirs(d, exist_ok=True)
     comp = compile_pubs(pubs, pairs, backend, nq_dev, a.tau, dt, align)
@@ -473,6 +494,8 @@ def analyze(a):
         sys.exit("no data folder for tag " + a.tag)
     d = ds[-1]; man = json.load(open(os.path.join(d, "manifest.json"))); bits = load_bits(d); n = len(man["pairs"])
     print(f"{d}: {man['kind']} on {n} pairs {man['pairs']}")
+    if man["kind"] == "loss":
+        analyze_loss(a, d, man, bits[0]); return
     if man["kind"] == "life":
         res = []
         for pb, B in zip(man["pubs"], bits):                     # B: (rows, shots, 2n)
@@ -510,6 +533,57 @@ def analyze(a):
         json.dump(out, open(os.path.join(d, "summary.json"), "w"), indent=1)
 
 
+def loss_stats(Z, X, lost, idx):
+    """Z, X: row means of (-1)^z, (-1)^x and Y: of (-1)^(x+z), shape (rows, n) (packed in Z = [Z, X, Y])."""
+    K = 1 - lost[idx]; w = np.stack([a_[idx] for a_ in Z])                      # (3, rows, n)
+    kept = (w * K).sum(1) / np.maximum(K.sum(0), 1); L = 1 - K
+    gone = (w * L).sum(1) / np.maximum(L.sum(0), 1)
+    return kept, gone, K.mean(0)
+
+
+def analyze_loss(a, d, man, B, nboot=1000):
+    """Per-site factors with known loss flags, joint advantage from per-row products, parameter-free prediction."""
+    m = man["pubs"][0]["meta"]; eps = np.array(m["eps"]); lost = np.array(m["lost"]); n = lost.shape[1]
+    z, x = B[..., 0::2].astype(int), B[..., 1::2].astype(int); shots = B.shape[1]
+    s3 = np.stack([1 - 2 * z, 1 - 2 * (x ^ z), 1 - 2 * x])                      # letters X, Y, Z: (3, rows, shots, n)
+    M = s3.mean(2); rng = np.random.default_rng(11); res = []; ref = None
+    def mus(idx, e):
+        kept, gone, f = loss_stats(M, None, lost, idx)
+        # nominal loss probability; unbiased squares (row-level variance subtracted)
+        nk = np.maximum((1 - lost[idx]).sum(0), 2); vk = (((M[:, idx] - kept[:, None]) ** 2) * (1 - lost[idx])).sum(1) / (nk * (nk - 1))
+        G = (1 - e) * np.maximum(kept ** 2 - vk, 1e-9)
+        return np.exp(np.log(G).sum(0) / 4), kept, gone
+    for e in sorted(set(eps)):
+        idx = np.flatnonzero(eps == e); mu, kept, gone = mus(idx, e)
+        bs = np.array([np.log2(2 * mus(rng.choice(idx, len(idx)), e)[0]).mean() for _ in range(nboot)])
+        if ref is None: ref = mu.copy()                                         # smallest eps: must be 0
+        pred = ref * (1 - e) ** .75
+        F = .5 + (1 - e) * np.abs(kept).sum(0) / 6                              # average fidelity of a stored qubit, no code
+        # joint: random letter string per draw on w sites, all non-identity sites kept (flags), product of outcomes in the same shot
+        joint = {}
+        for w in range(1, n + 1):
+            vals = []
+            for _ in range(200):
+                S = rng.choice(n, w, replace=False); let = rng.integers(4, size=w); act = S[let > 0]; l = let[let > 0] - 1
+                if len(act) == 0: vals.append(0.0); continue
+                ok = idx[(lost[idx][:, act] == 0).all(1)]
+                if len(ok) < 30: vals.append(np.nan); continue
+                pr = np.ones((len(ok), shots))
+                for j, q in zip(l, act): pr = pr * s3[j, ok, :, q].reshape(len(ok), shots)
+                r = pr.mean(1); g = r.mean() ** 2 - r.var(ddof=1) / len(ok)
+                sg = np.sign(np.prod([kept[j, q] for j, q in zip(l, act)])) * r.mean()
+                vals.append(np.log2(max(sg, 1e-6) ** 2 * (1 - e) ** len(act)) if sg > 3 * r.std(ddof=1) / len(ok) ** .5 else np.nan)
+            joint[w] = (w + float(np.mean(vals))) if np.isfinite(vals).all() else None
+        r = dict(eps=float(e), rows=len(idx), slope=float(np.log2(2 * mu).mean()), ci=[float(v) for v in np.percentile(bs, [2.5, 97.5])],
+                 slope_pred=float(np.log2(2 * pred).mean()), mu=mu.tolist(), lam_kept=kept.tolist(), lam_lost=gone.tolist(),
+                 fidelity_uncoded=F.tolist(), n_above=int((mu > .5).sum()), log2A_joint=joint)
+        res.append(r); jt = {k: v for k, v in joint.items() if v is not None}; kmax = max(jt) if jt else 0
+        print(f"loss {e:.2f} ({len(idx)} rows): growth {r['slope']:+.4f} [{r['ci'][0]:+.4f}, {r['ci'][1]:+.4f}] bits/site, predicted {r['slope_pred']:+.4f}; "
+              f"mu>1/2 on {r['n_above']}/{n}; stored-qubit fidelity {np.mean(F):.3f}; |lam| on lost sites {np.abs(gone).mean():.3f}; "
+              f"joint log2A({kmax}) = {jt.get(kmax, float('nan')):+.2f}")
+    json.dump(res, open(os.path.join(d, "summary.json"), "w"), indent=1)
+
+
 # ------------------------------------------------------------------ self test of the Pauli parametrization
 def selftest():
     from qiskit import QuantumCircuit
@@ -523,13 +597,14 @@ def selftest():
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["pilot", "life", "a2", "collect", "analyze", "ledger", "selftest"])
+    ap.add_argument("cmd", choices=["pilot", "life", "a2", "loss", "collect", "analyze", "ledger", "selftest"])
     ap.add_argument("--backend", default="ibm_kingston"); ap.add_argument("--dry", action="store_true")
     ap.add_argument("--pairs", type=int, default=16); ap.add_argument("--times", default="0,5,10,15,20,30,45,70")
     ap.add_argument("--tau", type=float, default=10.0, help="echo block length in us (two X pulses per block)")
     ap.add_argument("--circ", type=int, default=100); ap.add_argument("--shots", type=int, default=32)
     ap.add_argument("--n", type=int, default=16); ap.add_argument("--store", default="0")
     ap.add_argument("--nP", type=int, default=10); ap.add_argument("--pool", type=int, default=512)
+    ap.add_argument("--eps", default="0,0.3,0.45,0.5,0.55,0.6,0.7", help="loss probabilities (first must be 0)")
     ap.add_argument("--seed", type=int, default=7); ap.add_argument("--tag", default="")
     ap.add_argument("--cap_s", type=float, default=300, help="max_execution_time per job (QPU seconds)")
     ap.add_argument("--budget_min", type=float, default=25.0); ap.add_argument("--Ns", default="16,32,64,128,256,512")
@@ -557,6 +632,10 @@ def main():
         pairs, src = load_pairs(a.backend, a.pairs)
         pubs = plan_life(pairs, [float(x) for x in a.times.split(",")], a.circ, rng)
         submit(a, "life", pubs, pairs, dict(calib=src)); return
+    if a.cmd == "loss":
+        pairs, src = load_pairs(a.backend, a.pairs); epss = [float(x) for x in a.eps.split(",")]
+        if min(epss) != 0: sys.exit("--eps must contain 0 (reference for the prediction)")
+        submit(a, "loss", plan_loss(pairs, epss, a.circ, rng), pairs, dict(calib=src, eps=epss)); return
     if a.cmd == "a2":
         pairs, src = load_pairs(a.backend, a.n); a.shots = 1
         hid, pubs = plan_a2(pairs, a.n, [float(x) for x in a.store.split(",")], a.nP, a.pool, rng)
