@@ -1,7 +1,6 @@
-# Quantum learning survives any memory loss short of total
 
-Code for the paper *Quantum learning survives any memory loss short of total* (earlier versions: *Noise threshold for learning with
-quantum memory*): learning with a lossy memory (an exponential advantage at every loss below one, exact end points for stabilizer codes and
+
+Code for the paper: learning with a lossy memory (an exponential advantage at every loss below one, exact end points for stabilizer codes and
 for blocks of system qubits), theory and numerics for the threshold
 $\lambda_X^2+\lambda_Y^2+\lambda_Z^2=1$, the computer-assisted proof for
 common measurements on coherent code memories, the experiments on the Wukong 180 (Origin Quantum) and ibm_kingston (IBM)
